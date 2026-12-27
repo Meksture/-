@@ -5,190 +5,185 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Комнатка</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      background: #efb3c7;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #b3efb9;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    /* ===== ОКОШКО: телефонный прямоугольник по центру ===== */
-    #game {
-      position: relative;
-      aspect-ratio: 9 / 16;
-      height: 100vh;
-      max-width: 100vw;
-      overflow: hidden;
-      background: #000;
-      border-radius: 24px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
-    }
+/* ===== ОКОШКО 9:16, не растягивается ===== */
+#game {
+  position: relative;
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #000;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
 
-    @media (min-aspect-ratio: 9/16) {
-      #game {
-        height: auto;
-        width: 100vw;
-        max-height: 100vh;
-      }
-    }
+/* ===== ФОН ===== */
+#bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  border-radius: 24px;
+  pointer-events: none;
+}
 
-    /* ===== ФОН ===== */
-    #bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-      border-radius: 24px;
-      pointer-events: none;
-    }
+/* ===== МЕБЕЛЬ (отдельные вырезанные картинки) ===== */
+#chair {
+  position: absolute;
+  right: 6%;
+  bottom: 14%;
+  width: 28%;
+  z-index: 1;
+  cursor: pointer;
+}
 
-    /* ===== МЕБЕЛЬ И СПЯЩИЙ: full-size слои ===== */
-    #chair, #wardrobe, #charSleep {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none; /* клики — через hit-зоны */
-    }
+#wardrobe {
+  position: absolute;
+  left: 6%;
+  bottom: 14%;
+  width: 24%;
+  z-index: 1;
+  cursor: pointer;
+}
 
-    #chair   { z-index: 1; }
-    #wardrobe{ z-index: 1; }
-    #charSleep { z-index: 3; }
+/* ===== СПЯЩИЙ НА КРЕСЛЕ ===== */
+#charSleep {
+  position: absolute;
+  right: 8%;
+  bottom: 20%;
+  width: 26%;
+  z-index: 3;
+  cursor: pointer;
+}
 
-    .hidden { display: none !important; }
+.hidden { display: none !important; }
 
-    /* ===== КЛИКАБЕЛЬНЫЕ ЗОНЫ ===== */
-    .hit {
-      position: absolute;
-      z-index: 5;
-      cursor: pointer;
-      /* background: rgba(255,0,0,0.25);  ← раскомментируй для отладки */
-    }
+/* ===== ПЕРСОНАЖ В ЦЕНТРЕ ===== */
+#char {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  height: 50%;
+  z-index: 2;
+  cursor: pointer;
+}
 
-    /* Подгони под свои картинки */
-    #chairHit    { left: 58%; bottom: 10%; width: 34%; height: 38%; }
-    #wardrobeHit { left: 4%;  bottom: 12%; width: 24%; height: 46%; }
+/* ===== ШКАЛЫ ===== */
+#scales {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
 
-    /* ===== ПЕРСОНАЖ В ЦЕНТРЕ ===== */
-    #char {
-      position: absolute;
-      left: 50%;
-      bottom: 18%;
-      transform: translateX(-50%);
-      height: 50%;
-      z-index: 2;
-      cursor: pointer;
-    }
+.scale {
+  position: relative;
+  width: 42%;
+  aspect-ratio: 400 / 60;
+}
 
-    /* ===== ШКАЛЫ ===== */
-    #scales {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 10;
-    }
+.scale-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
 
-    .scale {
-      position: relative;
-      width: 42%;
-      aspect-ratio: 400 / 60;
-    }
+.scale-fill {
+  position: absolute;
+  left: 5%;
+  top: 20%;
+  height: 60%;
+  width: 0%;
+  background: #ff9ec4;
+  border-radius: 999px;
+  z-index: 1;
+  transition: width 0.3s ease;
+}
 
-    .scale-frame {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      pointer-events: none;
-    }
+/* ===== СЧЁТЧИК + СОХРАНИТЬ ===== */
+#topRight {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 10;
+}
 
-    .scale-fill {
-      position: absolute;
-      left: 5%;
-      top: 20%;
-      height: 60%;
-      width: 0%;
-      background: #ff9ec4;
-      border-radius: 999px;
-      z-index: 1;
-      transition: width 0.3s ease;
-    }
+#heartCounter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
 
-    /* ===== СЧЁТЧИК + СОХРАНИТЬ ===== */
-    #topRight {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      z-index: 10;
-    }
+#heartCounter img { height: 28px; }
 
-    #heartCounter {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 20px;
-      color: #fff;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-    }
+#saveBtn {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
 
-    #heartCounter img { height: 28px; }
+#saveBtn img { height: 40px; display: block; }
 
-    #saveBtn {
-      padding: 0;
-      border: none;
-      background: none;
-      cursor: pointer;
-    }
+/* ===== ИКОНКИ КОМНАТ ===== */
+#roomIcons {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 10;
+}
 
-    #saveBtn img { height: 40px; display: block; }
+.room-icon {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  opacity: 0.6;
+  cursor: pointer;
+}
 
-    /* ===== ИКОНКИ КОМНАТ ===== */
-    #roomIcons {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 12px;
-      z-index: 10;
-    }
+.room-icon.active { opacity: 1; }
 
-    .room-icon {
-      width: 56px;
-      height: 56px;
-      object-fit: contain;
-      opacity: 0.6;
-      cursor: pointer;
-    }
-
-    .room-icon.active { opacity: 1; }
-
-    /* ===== ПРУЖИНКА ===== */
-    @keyframes bounce {
-      0%   { transform: translateX(-50%) scale(1); }
-      40%  { transform: translateX(-50%) scale(1.12); }
-      70%  { transform: translateX(-50%) scale(0.95); }
-      100% { transform: translateX(-50%) scale(1); }
-    }
-    .bounce { animation: bounce 0.35s ease; }
+/* ===== ПРУЖИНКА ===== */
+@keyframes bounce {
+  0%   { transform: translateX(-50%) scale(1); }
+  40%  { transform: translateX(-50%) scale(1.12); }
+  70%  { transform: translateX(-50%) scale(0.95); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+.bounce { animation: bounce 0.35s ease; } 
   </style>
 </head>
 <body>
@@ -200,10 +195,6 @@
     <img id="chair" src="img/backrround_ch_day.png" alt="">
     <img id="wardrobe" src="img/backrround_sh_day.png" alt="">
     <img id="charSleep" src="img/hahatam_none_sleep.png" alt="спит" class="hidden">
-
-    <!-- кликабельные зоны -->
-    <div id="chairHit" class="hit"></div>
-    <div id="wardrobeHit" class="hit"></div>
 
     <!-- персонаж в центре -->
     <img id="char" src="img/hahatam_none_basic.png" alt="персонаж">
@@ -246,8 +237,8 @@
 
     const char = document.getElementById('char');
     const charSleep = document.getElementById('charSleep');
-    const chairHit = document.getElementById('chairHit');
-    const wardrobeHit = document.getElementById('wardrobeHit');
+    const chair = document.getElementById('chair');
+    const wardrobe = document.getElementById('wardrobe');
     const heartCount = document.getElementById('heartCount');
     const fillHunger = document.getElementById('fillHunger');
     const fillLove = document.getElementById('fillLove');
@@ -298,7 +289,7 @@
     });
 
     // кресло
-    chairHit.addEventListener('click', () => {
+    chair.addEventListener('click', () => {
       if (!isSleeping) {
         isSleeping = true;
         char.classList.add('hidden');
@@ -363,4 +354,4 @@
     render();
   </script>
 </body>
-</html>
+</html>  
