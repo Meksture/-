@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Комнатка</title>
+  <title>Alhaitham</title>
   <style>
    * { margin: 0; padding: 0; box-sizing: border-box; }
+   * { -webkit-tap-highlight-color: transparent; }
 
 html, body {
   height: 100%;
@@ -19,7 +20,6 @@ html, body {
   justify-content: center;
 }
 
-/* ===== ОКОШКО 9:16, не растягивается ===== */
 #game {
   position: relative;
   width: min(100vw, calc(100vh * 9 / 16));
@@ -31,7 +31,6 @@ html, body {
   box-shadow: 0 20px 60px rgba(0,0,0,0.35);
 }
 
-/* ===== ФОН ===== */
 #bg {
   position: absolute;
   inset: 0;
@@ -43,53 +42,33 @@ html, body {
   pointer-events: none;
 }
 
-/* ===== МЕБЕЛЬ (отдельные вырезанные картинки) ===== */
-#chair {
+/* Мебель — создаётся из JS, базовые стили */
+.furniture {
   position: absolute;
-  right: 0%;
-  bottom: 30%;
-  width: 50%;
   z-index: 1;
   cursor: pointer;
 }
 
-#wardrobe {
-  position: absolute;
-  left: 0%;
-  bottom: 32%;
-  width: 40%;
-  z-index: 1;
-  cursor: pointer;
-}
-
-/* ===== СПЯЩИЙ НА КРЕСЛЕ ===== */
 #charSleep {
   position: absolute;
-  right: 0%;
-  bottom: 36%;
-  width: 50%;
   z-index: 3;
   cursor: pointer;
 }
 
 .hidden { display: none !important; }
 
-/* ===== ПЕРСОНАЖ В ЦЕНТРЕ ===== */
 #char {
   position: absolute;
-  left: 50%;
-  bottom: 15%;
   transform: translateX(-50%);
-  height: 70%;
   z-index: 2;
   cursor: pointer;
 }
 
-/* ===== ШКАЛЫ ===== */
 #scales {
   position: absolute;
   top: 12px;
   left: 12px;
+  width: 55%;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -98,32 +77,30 @@ html, body {
 
 .scale {
   position: relative;
-  width: 42%;
-  aspect-ratio: 400 / 60;
-}
-
-.scale-frame {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
+  height: 25px;
+  background: #ffe0e6;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
 }
-
 .scale-fill {
   position: absolute;
-  left: 5%;
-  top: 20%;
-  height: 60%;
+  left: 0;
+  top: 0;
+  height: 100%;
   width: 0%;
-  background: #ff9ec4;
+  background: #ff6b9d;
   border-radius: 999px;
-  z-index: 1;
   transition: width 0.3s ease;
 }
+.scale.hunger .scale-fill {
+  background: linear-gradient(90deg, #a8e6a3, #5cc95c);
+}
+.scale.love .scale-fill {
+  background: linear-gradient(90deg, #ffb3d1, #ff6b9d);
+}
 
-/* ===== СЧЁТЧИК + СОХРАНИТЬ ===== */
 #topRight {
   position: absolute;
   top: 12px;
@@ -134,28 +111,23 @@ html, body {
   gap: 8px;
   z-index: 10;
 }
-
 #heartCounter {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 20px;
+  font-size: 28px;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
-
-#heartCounter img { height: 28px; }
-
+#heartCounter img { height: 48px; }
 #saveBtn {
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
 }
+#saveBtn img { height: 60px; display: block; }
 
-#saveBtn img { height: 40px; display: block; }
-
-/* ===== ИКОНКИ КОМНАТ ===== */
 #roomIcons {
   position: absolute;
   bottom: 10px;
@@ -165,25 +137,75 @@ html, body {
   gap: 12px;
   z-index: 10;
 }
-
 .room-icon {
-  width: 56px;
-  height: 56px;
+  width: 74px;
+  height: 74px;
   object-fit: contain;
   opacity: 0.6;
   cursor: pointer;
 }
-
 .room-icon.active { opacity: 1; }
 
-/* ===== ПРУЖИНКА ===== */
+#lightOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: 24px;
+  transition: background 1s ease, opacity 1s ease;
+}
+
+#speechBubble {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  max-width: 75%;
+  padding: 12px 22px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  font-size: 18px;
+  color: #4a3a45;
+  text-align: center;
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#speechBubble.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#speechBubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.75);
+}
+
 @keyframes bounce {
   0%   { transform: translateX(-50%) scale(1); }
   40%  { transform: translateX(-50%) scale(1.12); }
   70%  { transform: translateX(-50%) scale(0.95); }
   100% { transform: translateX(-50%) scale(1); }
 }
-.bounce { animation: bounce 0.35s ease; } 
+.bounce { animation: bounce 0.35s ease; }
+
+@keyframes bouncePlain {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.08); }
+  70%  { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+.bounce-plain { animation: bouncePlain 0.35s ease; }
   </style>
 </head>
 <body>
@@ -191,27 +213,28 @@ html, body {
 
     <img id="bg" src="img/backrround_bed_day.png" alt="">
 
-    <!-- мебель и спящий — full-size слои -->
-    <img id="chair" src="img/backrround_ch_day.png" alt="">
-    <img id="wardrobe" src="img/backrround_sh_day.png" alt="">
+    <div id="lightOverlay"></div>
+
+    <!-- сюда будет создаваться мебель из JS -->
+    <div id="furnitureLayer"></div>
+
     <img id="charSleep" src="img/hahatam_none_sleep.png" alt="спит" class="hidden">
 
-    <!-- персонаж в центре -->
     <img id="char" src="img/hahatam_none_basic.png" alt="персонаж">
 
-    <!-- шкалы -->
     <div id="scales">
-      <div class="scale">
-        <img class="scale-frame" src="img/rr_0_H.png" alt="">
+      <div class="scale hunger">
         <div class="scale-fill" id="fillHunger"></div>
       </div>
-      <div class="scale">
-        <img class="scale-frame" src="img/rr_0_V.png" alt="">
+      <div class="scale love">
         <div class="scale-fill" id="fillLove"></div>
       </div>
     </div>
 
-    <!-- счётчик + сохранить -->
+    <div id="speechBubble" class="hidden">
+  <span id="speechText"></span>
+    </div>
+
     <div id="topRight">
       <div id="heartCounter">
         <img src="img/heart.png" alt="сердце">
@@ -222,23 +245,26 @@ html, body {
       </button>
     </div>
 
-    <!-- комнаты -->
     <div id="roomIcons">
-      <img src="img/bedroom.png" alt="спальня" class="room-icon active">
-      <img src="img/kitchen.png" alt="кухня" class="room-icon">
-      <img src="img/garden.png" alt="сад" class="room-icon">
-      <img src="img/bathroom.png" alt="ванная" class="room-icon">
+      <img src="img/bedroom.png" alt="спальня" class="room-icon" data-room="bedroom">
+      <img src="img/kitchen.png" alt="кухня" class="room-icon" data-room="kitchen">
+      <img src="img/garden.png" alt="сад" class="room-icon" data-room="garden">
+      <img src="img/bathroom.png" alt="ванная" class="room-icon" data-room="bathroom">
     </div>
 
   </div>
 
   <script>
-    const state = { hearts: 0, hunger: 70, love: 60, skin: 'none' };
+    const state = {
+      hearts: 0, hunger: 70, love: 60, skin: 'none',
+      isSleeping: false,
+      room: 'bedroom',
+    };
 
     const char = document.getElementById('char');
     const charSleep = document.getElementById('charSleep');
-    const chair = document.getElementById('chair');
-    const wardrobe = document.getElementById('wardrobe');
+    const bg = document.getElementById('bg');
+    const furnitureLayer = document.getElementById('furnitureLayer');
     const heartCount = document.getElementById('heartCount');
     const fillHunger = document.getElementById('fillHunger');
     const fillLove = document.getElementById('fillLove');
@@ -248,6 +274,105 @@ html, body {
     let charState = 'basic';
     let isSleeping = false;
 
+    // ===== КОНФИГ КОМНАТ =====
+    // Добавляй комнаты сюда. Мебель: id, src, позиция (left/right, bottom, width), action
+    const ROOMS = {
+      bedroom: {
+        bg: 'img/backrround_bed_day.png',
+        furniture: [
+          { id: 'chair',    src: 'img/backrround_ch_day.png', right: '0%',  bottom: '30%', width: '50%', action: 'sleep' },
+          { id: 'wardrobe', src: 'img/backrround_sh_day.png', left:  '0%',  bottom: '32%', width: '40%', action: 'wardrobe' },
+        ],
+        char: { left: '50%', bottom: '15%', height: '70%' },
+        sleepPos: { right: '0%', bottom: '36%', width: '50%' }, 
+      },
+
+      garden: {
+        bg: 'img/backrround_garden_day.png',
+        furniture: [
+          // { id: 'bed', src: 'img/garden_bed.png', left: '10%', bottom: '10%', width: '25%', action: 'plant' },
+        ],
+        char: { left: '25%', bottom: '8%', height: '30%' },
+        sleepPos: { right: '10%', bottom: '10%', width: '25%' },
+      },
+
+      kitchen: {
+        bg: 'img/backrround_kitchen_day.png',
+        furniture: [],
+        char: { left: '50%', bottom: '15%', height: '70%' },
+        sleepPos: { right: '10%', bottom: '10%', width: '25%' },
+      },
+
+      bathroom: {
+        bg: 'img/backrround_bath_day.png',
+        furniture: [],
+        char: { left: '50%', bottom: '15%', height: '70%' },
+        sleepPos: { right: '10%', bottom: '10%', width: '25%' },
+      },
+    };
+
+    // ===== ФРАЗЫ =====
+    const PHRASES = {
+        greeting: {
+        morning: ['Доброе утро...', 'Ты пришёл. Я как раз дочитал главу.', 'Ты сегодня рано.'],
+        day:     ['Тебе совсем нечем заняться?', 'Я тебя ждал.', 'Самое время подремать, да?'],
+        evening: ['Добрый вечер.', 'Самое время для отдыха.', 'Ты пришёл.', 'Ты только проснулся?'],
+        night:   ['Не спится?', 'Ночью тихо. Мне нравится.', 'Ты поздно.', 'Я скучал.'],
+    },
+ 
+  idle: {
+    bedroom: ['Хм.', '...', 'Хочешь почитаем вместе?', 'Тут уютно.', 'Самое время для отдыха.', 'Люблю тебя.'],
+    garden:  ['Здесь тихо.', 'Растения растут.', 'Хм. Земля тёплая.', 'Хороший отдых.', 'Ты милый.'],
+    kitchen: ['Пахнет кофе.', 'Я бы что-нибудь съел.', 'Хм. Что сегодня?'],
+    bathroom:['Вода тёплая.', 'Хм.', 'Буль-буль.', 'Неловко, да?', 'Принесёшь мне книгу?'],
+  },
+  // при клике (редко)
+  click: {
+    bedroom: ['Хм?', 'Да?', '...', 'Ты что-то хотел?', 'Я слушаю.', 'Я тебя тоже люблю.', 'Эфан..'],
+    garden:  ['Хм?', 'Да?', '...', 'Осторожно.', 'Ты весь грязный..', 'Эфан..'],
+    kitchen: ['Хм?', 'Да?', '...', 'Я не голоден. Пока.', 'Эфан..'],
+    bathroom:['Хм?', 'Да?', '...', 'Не сейчас.', 'Эфан..'],
+  },
+};
+
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+
+function timeOfDay() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return 'morning';
+  if (h >= 11 && h < 18) return 'day';
+  if (h >= 18 && h < 23) return 'evening';
+  return 'night';
+}
+
+// ===== ОБЛАЧКО =====
+const bubble = document.getElementById('speechBubble');
+const speechText = document.getElementById('speechText');
+let bubbleTimer = null;
+let lastBubbleTime = 0;
+
+function showPhrase(text, duration = 4000) {
+  const now = Date.now();
+  if (now - lastBubbleTime < 40000) return; 
+  lastBubbleTime = now;
+
+  speechText.textContent = text;
+  bubble.classList.remove('hidden');
+  // небольшая задержка, чтобы transition сработал
+  requestAnimationFrame(() => bubble.classList.add('show'));
+
+  if (bubbleTimer) clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => {
+    bubble.classList.remove('show');
+    setTimeout(() => bubble.classList.add('hidden'), 400);
+  }, duration);
+}
+
+    // ===== Спрайты персонажа =====
     function charSprite(skin = state.skin, st = charState) {
       return `img/hahatam_${skin}_${st}.png`;
     }
@@ -272,14 +397,84 @@ html, body {
       }
     }
 
-    function bounce(el) {
-      el.classList.remove('bounce');
+    function bounce(el, plain = false) {
+      const cls = plain ? 'bounce-plain' : 'bounce';
+      el.classList.remove(cls);
       void el.offsetWidth;
-      el.classList.add('bounce');
-      setTimeout(() => el.classList.remove('bounce'), 400);
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 400);
     }
 
-    // клик по персонажу
+    // ===== ЗАГРУЗКА КОМНАТЫ =====
+    function loadRoom(name) {
+      const room = ROOMS[name];
+      if (!room) return;
+
+      state.room = name;
+      bg.src = room.bg;
+
+      // очистить мебель
+      furnitureLayer.innerHTML = '';
+
+      // создать мебель
+      room.furniture.forEach(item => {
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.id = item.id;
+        img.className = 'furniture';
+        if (item.left)  img.style.left   = item.left;
+        if (item.right) img.style.right  = item.right;
+        img.style.bottom = item.bottom;
+        img.style.width  = item.width;
+        img.dataset.action = item.action || '';
+
+        img.addEventListener('click', () => handleFurnitureClick(item.action, img));
+
+        furnitureLayer.appendChild(img);
+      });
+
+      // поставить персонажа
+      char.style.left = room.char.left;
+      char.style.bottom = room.char.bottom;
+      char.style.height = room.char.height;
+
+      // позиция спящего
+      charSleep.style.right = room.sleepPos.right;
+      charSleep.style.bottom = room.sleepPos.bottom;
+      charSleep.style.width = room.sleepPos.width;
+
+      // активная иконка
+      document.querySelectorAll('.room-icon').forEach(ic => {
+        ic.classList.toggle('active', ic.dataset.room === name);
+      });
+
+      render();
+    }
+
+    // ===== ДЕЙСТВИЯ МЕБЕЛИ =====
+    function handleFurnitureClick(action, el) {
+      bounce(el, true);
+
+      if (action === 'sleep') {
+        if (!isSleeping) {
+          isSleeping = true;
+          char.classList.add('hidden');
+          charSleep.classList.remove('hidden');
+          charSleep.src = charSprite(state.skin, 'sleep');
+        } else {
+          isSleeping = false;
+          charSleep.classList.add('hidden');
+          char.classList.remove('hidden');
+          bounce(char);
+        }
+        render();
+        save();
+      } else if (action === 'wardrobe') {
+        // потом — окно скинов
+      }
+    }
+
+    // ===== КЛИК ПО ПЕРСОНАЖУ =====
     char.addEventListener('click', () => {
       if (isSleeping) return;
       state.hearts += 1;
@@ -288,23 +483,7 @@ html, body {
       render();
     });
 
-    // кресло
-    chair.addEventListener('click', () => {
-      if (!isSleeping) {
-        isSleeping = true;
-        char.classList.add('hidden');
-        charSleep.classList.remove('hidden');
-        charSleep.src = charSprite(state.skin, 'sleep');
-      } else {
-        isSleeping = false;
-        charSleep.classList.add('hidden');
-        char.classList.remove('hidden');
-        bounce(char);
-      }
-      render();
-    });
-
-    // клик по спящему
+    // ===== КЛИК ПО СПЯЩЕМУ =====
     charSleep.addEventListener('click', () => {
       if (!isSleeping) return;
       isSleeping = false;
@@ -312,15 +491,17 @@ html, body {
       char.classList.remove('hidden');
       bounce(char);
       render();
+      save();
     });
 
-    // моргание
+    // ===== МОРГАНИЕ =====
     function scheduleBlink() {
       const delay = 3000 + Math.random() * 4000;
       setTimeout(() => {
-        if (!isSleeping && charState === 'basic') {
+        if (!isSleeping) {
+          const prevSrc = char.src;
           char.src = charSprite(state.skin, 'blink');
-          setTimeout(() => { if (!isSleeping) render(); }, 150);
+          setTimeout(() => { if (!isSleeping) char.src = prevSrc; }, 150);
         }
         scheduleBlink();
       }, delay);
@@ -334,10 +515,33 @@ html, body {
     }
     window.setSkin = setSkin;
 
+    // ===== СВЕТ =====
+    function updateLight() {
+      const hour = new Date().getHours();
+      const overlay = document.getElementById('lightOverlay');
+      let color = 'transparent', opacity = 0;
+
+      if (hour >= 5 && hour < 11) { color = '#e07390'; opacity = 0.18; }
+      else if (hour >= 11 && hour < 18) { color = 'transparent'; opacity = 0; }
+      else if (hour >= 18 && hour < 23) { color = '#7d39a4'; opacity = 0.22; }
+      else { color = '#1d1851'; opacity = 0.45; }
+
+      overlay.style.background = color;
+      overlay.style.opacity = opacity;
+    }
+    updateLight();
+    setInterval(updateLight, 60000);
+
+    // ===== СОХРАНЕНИЕ =====
     function save() {
+      state.isSleeping = isSleeping;
+      state.lastVisit = Date.now();
       localStorage.setItem('gameState', JSON.stringify(state));
     }
-    saveBtn.addEventListener('click', save);
+    saveBtn.addEventListener('click', () => {
+      save();
+      bounce(saveBtn, true);
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) save();
     });
@@ -346,12 +550,72 @@ html, body {
       const raw = localStorage.getItem('gameState');
       if (!raw) return;
       try {
-        Object.assign(state, JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        state.hearts = Number(parsed.hearts) || 0;
+        state.hunger = Number(parsed.hunger) || 70;
+        state.love = Number(parsed.love) || 60;
+        state.skin = parsed.skin || 'none';
+        state.isSleeping = parsed.isSleeping === true;
+        state.room = parsed.room || 'bedroom';
+        state.lastVisit = Number(parsed.lastVisit) || 0;
         if (!SKINS.includes(state.skin)) state.skin = 'none';
       } catch (e) {}
     }
+
+    // ===== СТАРТ =====
     load();
+    loadRoom(ROOMS[state.room] ? state.room : 'bedroom');
+        const sinceLast = Date.now() - (state.lastVisit || 0);
+        if (sinceLast > 60 * 60 * 1000) {
+        const tod = timeOfDay();
+        const roomPhrases = PHRASES.greeting[tod];
+       setTimeout(() => showPhrase(pick(roomPhrases)), 800);
+    }
+
+    setInterval(() => {
+        if (isSleeping) return;
+        const room = state.room;
+        const arr = PHRASES.idle[room] || PHRASES.idle.bedroom;
+        showPhrase(pick(arr));
+    }, 5 * 60 * 1000);
+
+    char.addEventListener('click', () => {
+        if (isSleeping) return;
+        state.hearts += 1;
+        state.love = Math.min(100, state.love + 1);
+        bounce(char);
+        render();
+
+        if (Math.random() < 0.15) {
+            const arr = PHRASES.click[state.room] || PHRASES.click.bedroom;
+            showPhrase(pick(arr));
+        }
+    });
+
+    if (state.isSleeping) {
+      isSleeping = true;
+      char.classList.add('hidden');
+      charSleep.classList.remove('hidden');
+      charSleep.src = charSprite(state.skin, 'sleep');
+    }
     render();
+
+    // ===== ПЕРЕКЛЮЧЕНИЕ КОМНАТ =====
+    document.querySelectorAll('.room-icon').forEach(ic => {
+      ic.addEventListener('click', () => {
+        bounce(ic, true);
+        loadRoom(ic.dataset.room);
+        save();
+      });
+    });
+
+    // ===== УМЕНЬШЕНИЕ ШКАЛ =====
+    setInterval(() => {
+      if (isSleeping) return;
+      state.hunger = Math.max(0, state.hunger - 2);
+      state.love = Math.max(0, state.love - 5);
+      render();
+    }, 15000);
   </script>
 </body>
-</html>  
+</html>
